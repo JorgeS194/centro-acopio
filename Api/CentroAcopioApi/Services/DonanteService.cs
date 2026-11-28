@@ -111,6 +111,47 @@ namespace CentroAcopioApi.Services
         }
 
 
+        /// <summary>
+        /// Elimina un donante si no tiene donaciones registradas.
+        /// </summary>
+        public async Task<bool> EliminarAsync(int id)
+        {
+            var donante = await _contexto.Donantes.FindAsync(id);
+
+            if (donante is null)
+            {
+                return false;
+            }
+
+            // Comprueba si el donante tiene donaciones registradas.
+            bool tieneDonaciones = await _contexto.Donaciones
+                .AnyAsync(d => d.DonanteId == id);
+
+            if (tieneDonaciones)
+            {
+                throw new ConflictoException(
+                    "No se puede eliminar el donante porque tiene donaciones registradas.");
+            }
+
+            _contexto.Donantes.Remove(donante);
+
+            try
+            {
+                await _contexto.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlEx &&
+                      sqlEx.Number == 547)
+            {
+                throw new ConflictoException(
+                    "No se puede eliminar el donante porque tiene donaciones registradas.");
+            }
+
+            return true;
+        }
+
+
+
         // Comprueba que la cédula no pertenezca a otro donante.
         private async Task ValidarCedulaUnicaAsync(
             string cedula, int idExcluir)

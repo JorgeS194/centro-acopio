@@ -27,6 +27,11 @@ namespace CentroAcopioApi.Services
         /// Actualiza los datos de un donante existente.
         /// </summary>
         Task<bool> ActualizarAsync(int id, GuardarDonanteDto dto);
+
+        /// <summary>
+        /// Elimina un donante si no tiene donaciones registradas.
+        /// </summary>
+        Task<bool> EliminarAsync(int id);
     }
 
 }

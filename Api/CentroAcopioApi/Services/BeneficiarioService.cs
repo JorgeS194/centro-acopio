@@ -88,6 +88,38 @@ namespace CentroAcopioApi.Services
                 beneficiario.Direccion);
         }
 
+
+        /// <summary>
+        /// Actualiza los datos de un beneficiario existente.
+        /// </summary>
+        public async Task<bool> ActualizarAsync(
+            int id, GuardarBeneficiarioDto dto)
+        {
+            var beneficiario = await _contexto.Beneficiarios.FindAsync(id);
+
+            if (beneficiario is null)
+            {
+                return false;
+            }
+
+            string cedula = dto.Cedula.Trim();
+
+            // Excluye al propio beneficiario de la validación.
+            await ValidarCedulaUnicaAsync(cedula, id);
+
+            beneficiario.Cedula = cedula;
+            beneficiario.Nombre = dto.Nombre.Trim();
+            beneficiario.Telefono = dto.Telefono.Trim();
+            beneficiario.Direccion = string.IsNullOrWhiteSpace(dto.Direccion)
+                ? null
+                : dto.Direccion.Trim();
+
+            await GuardarCambiosAsync();
+
+            return true;
+        }
+
+
         // Comprueba que la cédula no pertenezca a otro beneficiario.
         private async Task ValidarCedulaUnicaAsync(
             string cedula, int idExcluir)

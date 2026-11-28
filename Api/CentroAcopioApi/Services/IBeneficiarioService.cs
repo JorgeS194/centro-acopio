@@ -22,5 +22,10 @@ namespace CentroAcopioApi.Services
         /// Registra un nuevo beneficiario.
         /// </summary>
         Task<BeneficiarioDto> CrearAsync(GuardarBeneficiarioDto dto);
+
+        /// <summary>
+        /// Actualiza los datos de un beneficiario existente.
+        /// </summary>
+        Task<bool> ActualizarAsync(int id, GuardarBeneficiarioDto dto);
     }
 }

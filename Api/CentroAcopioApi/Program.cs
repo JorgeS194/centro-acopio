@@ -2,6 +2,7 @@ using CentroAcopioApi.Exceptions;
 using CentroAcopioApi.Data;
 using CentroAcopioApi.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using CentroAcopioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,7 @@ builder.Services.AddDbContext<CentroAcopioDbContext>(opciones =>
 // --- Servicios de Jorge: Productos, Donaciones, Stock ---
 // --- Servicios de Moisés: Donantes, Beneficiarios, Entregas ---
 // --- Servicios de Moisés: Inventario, Reportes ---
+builder.Services.AddScoped<IInventarioService, InventarioService>();
 
 var app = builder.Build();
 

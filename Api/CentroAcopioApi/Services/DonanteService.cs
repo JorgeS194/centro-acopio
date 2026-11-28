@@ -1,4 +1,6 @@
-﻿
+﻿using CentroAcopioApi.Models;
+using CentroAcopioApi.Exceptions;
+using Microsoft.Data.SqlClient;
 using CentroAcopioApi.Data;
 using CentroAcopioApi.DTOs;
 using Microsoft.EntityFrameworkCore;
@@ -51,5 +53,65 @@ namespace CentroAcopioApi.Services
                     d.Telefono))
                 .FirstOrDefaultAsync();
         }
+
+
+        /// <summary>
+        /// Registra un nuevo donante.
+        /// </summary>
+        public async Task<DonanteDto> CrearAsync(GuardarDonanteDto dto)
+        {
+            string cedula = dto.Cedula.Trim();
+
+            await ValidarCedulaUnicaAsync(cedula, 0);
+
+            var donante = new Donante
+            {
+                Cedula = cedula,
+                Nombre = dto.Nombre.Trim(),
+                Telefono = dto.Telefono.Trim()
+            };
+
+            _contexto.Donantes.Add(donante);
+
+            await GuardarCambiosAsync();
+
+            return new DonanteDto(
+                donante.Id,
+                donante.Cedula,
+                donante.Nombre,
+                donante.Telefono);
+        }
+
+        // Comprueba que la cédula no pertenezca a otro donante.
+        private async Task ValidarCedulaUnicaAsync(
+            string cedula, int idExcluir)
+        {
+            bool cedulaRepetida = await _contexto.Donantes
+                .AnyAsync(d => d.Cedula == cedula &&
+                              d.Id != idExcluir);
+
+            if (cedulaRepetida)
+            {
+                throw new ConflictoException(
+                    "Ya existe un donante con esa cédula.");
+            }
+        }
+
+        // Guarda los cambios y controla los errores SQL por duplicados.
+        private async Task GuardarCambiosAsync()
+        {
+            try
+            {
+                await _contexto.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlEx &&
+                      (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+            {
+                throw new ConflictoException(
+                    "Ya existe un donante con esa cédula.");
+            }
+        }
+
     }
 }

@@ -1,4 +1,6 @@
-﻿
+﻿using CentroAcopioApi.Models;
+using CentroAcopioApi.Exceptions;
+using Microsoft.Data.SqlClient;
 using CentroAcopioApi.Data;
 using CentroAcopioApi.DTOs;
 using Microsoft.EntityFrameworkCore;
@@ -53,5 +55,69 @@ namespace CentroAcopioApi.Services
                     b.Direccion))
                 .FirstOrDefaultAsync();
         }
+
+
+        /// <summary>
+        /// Registra un nuevo beneficiario.
+        /// </summary>
+        public async Task<BeneficiarioDto> CrearAsync(GuardarBeneficiarioDto dto)
+        {
+            string cedula = dto.Cedula.Trim();
+
+            await ValidarCedulaUnicaAsync(cedula, 0);
+
+            var beneficiario = new Beneficiario
+            {
+                Cedula = cedula,
+                Nombre = dto.Nombre.Trim(),
+                Telefono = dto.Telefono.Trim(),
+                Direccion = string.IsNullOrWhiteSpace(dto.Direccion)
+                    ? null
+                    : dto.Direccion.Trim()
+            };
+
+            _contexto.Beneficiarios.Add(beneficiario);
+
+            await GuardarCambiosAsync();
+
+            return new BeneficiarioDto(
+                beneficiario.Id,
+                beneficiario.Cedula,
+                beneficiario.Nombre,
+                beneficiario.Telefono,
+                beneficiario.Direccion);
+        }
+
+        // Comprueba que la cédula no pertenezca a otro beneficiario.
+        private async Task ValidarCedulaUnicaAsync(
+            string cedula, int idExcluir)
+        {
+            bool cedulaRepetida = await _contexto.Beneficiarios
+                .AnyAsync(b => b.Cedula == cedula &&
+                              b.Id != idExcluir);
+
+            if (cedulaRepetida)
+            {
+                throw new ConflictoException(
+                    "Ya existe un beneficiario con esa cédula.");
+            }
+        }
+
+        // Guarda los cambios y controla los errores SQL por duplicados.
+        private async Task GuardarCambiosAsync()
+        {
+            try
+            {
+                await _contexto.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlEx &&
+                      (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+            {
+                throw new ConflictoException(
+                    "Ya existe un beneficiario con esa cédula.");
+            }
+        }
+
     }
 }

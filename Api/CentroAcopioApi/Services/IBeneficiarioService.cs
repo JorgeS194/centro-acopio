@@ -17,5 +17,10 @@ namespace CentroAcopioApi.Services
         /// Obtiene un beneficiario por su identificador.
         /// </summary>
         Task<BeneficiarioDto?> ObtenerPorIdAsync(int id);
+
+        /// <summary>
+        /// Registra un nuevo beneficiario.
+        /// </summary>
+        Task<BeneficiarioDto> CrearAsync(GuardarBeneficiarioDto dto);
     }
 }

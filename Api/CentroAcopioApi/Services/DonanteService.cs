@@ -82,6 +82,35 @@ namespace CentroAcopioApi.Services
                 donante.Telefono);
         }
 
+
+        /// <summary>
+        /// Actualiza los datos de un donante existente.
+        /// </summary>
+        public async Task<bool> ActualizarAsync(
+            int id, GuardarDonanteDto dto)
+        {
+            var donante = await _contexto.Donantes.FindAsync(id);
+
+            if (donante is null)
+            {
+                return false;
+            }
+
+            string cedula = dto.Cedula.Trim();
+
+            // Excluye al propio donante de la validación.
+            await ValidarCedulaUnicaAsync(cedula, id);
+
+            donante.Cedula = cedula;
+            donante.Nombre = dto.Nombre.Trim();
+            donante.Telefono = dto.Telefono.Trim();
+
+            await GuardarCambiosAsync();
+
+            return true;
+        }
+
+
         // Comprueba que la cédula no pertenezca a otro donante.
         private async Task ValidarCedulaUnicaAsync(
             string cedula, int idExcluir)

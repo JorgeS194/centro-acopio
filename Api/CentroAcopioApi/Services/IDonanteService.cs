@@ -22,6 +22,11 @@ namespace CentroAcopioApi.Services
         /// Registra un nuevo donante.
         /// </summary>
         Task<DonanteDto> CrearAsync(GuardarDonanteDto dto);
+
+        /// <summary>
+        /// Actualiza los datos de un donante existente.
+        /// </summary>
+        Task<bool> ActualizarAsync(int id, GuardarDonanteDto dto);
     }
 
 }

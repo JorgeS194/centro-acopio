@@ -1,6 +1,5 @@
 using CentroAcopioApi.Exceptions;
 using CentroAcopioApi.Data;
-using CentroAcopioApi.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

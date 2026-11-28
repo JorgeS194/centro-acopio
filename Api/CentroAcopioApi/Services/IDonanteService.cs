@@ -1,0 +1,21 @@
+﻿
+using CentroAcopioApi.DTOs;
+
+namespace CentroAcopioApi.Services
+{
+    /// <summary>
+    /// Define las operaciones del servicio de donantes.
+    /// </summary>
+    public interface IDonanteService
+    {
+        /// <summary>
+        /// Obtiene todos los donantes ordenados por nombre.
+        /// </summary>
+        Task<IReadOnlyList<DonanteDto>> ObtenerTodosAsync();
+
+        /// <summary>
+        /// Obtiene un donante por su identificador.
+        /// </summary>
+        Task<DonanteDto?> ObtenerPorIdAsync(int id);
+    }
+}

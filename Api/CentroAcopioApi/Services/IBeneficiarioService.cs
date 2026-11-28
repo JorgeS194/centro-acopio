@@ -27,5 +27,10 @@ namespace CentroAcopioApi.Services
         /// Actualiza los datos de un beneficiario existente.
         /// </summary>
         Task<bool> ActualizarAsync(int id, GuardarBeneficiarioDto dto);
+
+        /// <summary>
+        /// Elimina un beneficiario si no tiene entregas registradas.
+        /// </summary>
+        Task<bool> EliminarAsync(int id);
     }
 }

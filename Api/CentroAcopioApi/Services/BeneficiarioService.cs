@@ -120,6 +120,47 @@ namespace CentroAcopioApi.Services
         }
 
 
+        /// <summary>
+        /// Elimina un beneficiario si no tiene entregas registradas.
+        /// </summary>
+        public async Task<bool> EliminarAsync(int id)
+        {
+            var beneficiario = await _contexto.Beneficiarios.FindAsync(id);
+
+            if (beneficiario is null)
+            {
+                return false;
+            }
+
+            // Comprueba si el beneficiario tiene entregas registradas.
+            bool tieneEntregas = await _contexto.Entregas
+                .AnyAsync(e => e.BeneficiarioId == id);
+
+            if (tieneEntregas)
+            {
+                throw new ConflictoException(
+                    "No se puede eliminar el beneficiario porque tiene entregas registradas.");
+            }
+
+            _contexto.Beneficiarios.Remove(beneficiario);
+
+            try
+            {
+                await _contexto.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is SqlException sqlEx &&
+                      sqlEx.Number == 547)
+            {
+                throw new ConflictoException(
+                    "No se puede eliminar el beneficiario porque tiene entregas registradas.");
+            }
+
+            return true;
+        }
+
+
+
         // Comprueba que la cédula no pertenezca a otro beneficiario.
         private async Task ValidarCedulaUnicaAsync(
             string cedula, int idExcluir)

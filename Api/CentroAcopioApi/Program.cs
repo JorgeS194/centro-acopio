@@ -22,6 +22,7 @@ builder.Services.AddDbContext<CentroAcopioDbContext>(opciones =>
 // --- Servicios de Moisés: Donantes, Beneficiarios, Entregas ---
 builder.Services.AddScoped<IDonanteService, DonanteService>();
 // --- Servicios de Moisés: Inventario, Reportes ---
+builder.Services.AddScoped<IInventarioService, InventarioService>();
 
 var app = builder.Build();
 

@@ -1,6 +1,6 @@
-using CentroAcopioApi.Exceptions;
 using CentroAcopioApi.Data;
 using CentroAcopioApi.Exceptions;
+using CentroAcopioApi.Services;
 using Microsoft.EntityFrameworkCore;
 using CentroAcopioApi.Services;
 
@@ -19,6 +19,7 @@ builder.Services.AddDbContext<CentroAcopioDbContext>(opciones =>
     opciones.UseSqlServer(builder.Configuration.GetConnectionString("CentroAcopioDb")));
 
 // --- Servicios de Jorge: Productos, Donaciones, Stock ---
+builder.Services.AddScoped<IStockService, StockService>();
 // --- Servicios de Moisés: Donantes, Beneficiarios, Entregas ---
 builder.Services.AddScoped<IDonanteService, DonanteService>();
 // --- Servicios de Moisés: Inventario, Reportes ---

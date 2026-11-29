@@ -1,3 +1,4 @@
+
 using CentroAcopioApi.Data;
 using CentroAcopioApi.Exceptions;
 using CentroAcopioApi.Services;
@@ -19,9 +20,12 @@ builder.Services.AddDbContext<CentroAcopioDbContext>(opciones =>
 
 // --- Servicios de Jorge: Productos, Donaciones, Stock ---
 builder.Services.AddScoped<IStockService, StockService>();
+
 // --- Servicios de Moisés: Donantes, Beneficiarios, Entregas ---
 builder.Services.AddScoped<IDonanteService, DonanteService>();
+builder.Services.AddScoped<IBeneficiarioService, BeneficiarioService>();
 builder.Services.AddScoped<IEntregaService, EntregaService>();
+
 // --- Servicios de Moisés: Inventario, Reportes ---
 builder.Services.AddScoped<IInventarioService, InventarioService>();
 

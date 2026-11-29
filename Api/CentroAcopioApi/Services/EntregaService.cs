@@ -205,6 +205,25 @@ namespace CentroAcopioApi.Services
         }
 
 
+        /// <summary>
+        /// Elimina una entrega y libera su cantidad del stock entregado.
+        /// </summary>
+        public async Task<bool> EliminarAsync(int id)
+        {
+            var entrega = await _contexto.Entregas.FindAsync(id);
+
+            if (entrega is null)
+            {
+                return false;
+            }
+
+            _contexto.Entregas.Remove(entrega);
+
+            await _contexto.SaveChangesAsync();
+
+            return true;
+        }
+
         // Comprueba que el beneficiario y el producto existan
         // y valida los campos correspondientes al tipo de producto.
         private async Task<(Beneficiario Beneficiario, Producto Producto)>

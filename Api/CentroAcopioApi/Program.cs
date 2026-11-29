@@ -20,6 +20,7 @@ builder.Services.AddDbContext<CentroAcopioDbContext>(opciones =>
 // --- Servicios de Jorge: Productos, Donaciones, Stock ---
 builder.Services.AddScoped<IStockService, StockService>();
 builder.Services.AddScoped<IDonacionService, DonacionService>();
+builder.Services.AddScoped<IProductoService, ProductoService>();
 
 // --- Servicios de Moisés: Donantes, Beneficiarios, Entregas ---
 builder.Services.AddScoped<IDonanteService, DonanteService>();

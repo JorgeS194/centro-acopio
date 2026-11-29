@@ -1,4 +1,4 @@
-﻿
+﻿using CentroAcopioApi.Models;
 using CentroAcopioApi.Constantes;
 using CentroAcopioApi.Data;
 using CentroAcopioApi.DTOs;
@@ -97,5 +97,41 @@ namespace CentroAcopioApi.Services
                     e.Sexo))
                 .FirstOrDefaultAsync();
         }
+
+
+        // Comprueba que el beneficiario y el producto existan
+        // y valida los campos correspondientes al tipo de producto.
+        private async Task<(Beneficiario Beneficiario, Producto Producto)>
+            ValidarDatosAsync(GuardarEntregaDto dto)
+        {
+            var beneficiario = await _contexto.Beneficiarios
+                .AsNoTracking()
+                .FirstOrDefaultAsync(b => b.Id == dto.BeneficiarioId);
+
+            if (beneficiario is null)
+            {
+                throw new SolicitudInvalidaException(
+                    "El beneficiario indicado no existe.");
+            }
+
+            var producto = await _contexto.Productos
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == dto.ProductoId);
+
+            if (producto is null)
+            {
+                throw new SolicitudInvalidaException(
+                    "El producto indicado no existe.");
+            }
+
+            Validaciones.ValidarCamposRopa(
+                producto.Tipo,
+                dto.Talla,
+                dto.GrupoEdad,
+                dto.Sexo);
+
+            return (beneficiario, producto);
+        }
+
     }
 }

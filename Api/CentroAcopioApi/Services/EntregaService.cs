@@ -99,6 +99,62 @@ namespace CentroAcopioApi.Services
         }
 
 
+        /// <summary>
+        /// Registra una entrega comprobando el stock disponible.
+        /// </summary>
+        public async Task<EntregaDto> CrearAsync(GuardarEntregaDto dto)
+        {
+            var (beneficiario, producto) = await ValidarDatosAsync(dto);
+
+            // La comprobación de stock y el registro se realizan
+            // dentro de una misma transacción.
+            await using var transaccion = await _contexto.Database
+                .BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            int disponible = await _stock.ObtenerDisponibleAsync(
+                dto.ProductoId,
+                dto.Talla,
+                dto.GrupoEdad,
+                dto.Sexo,
+                excluirEntregaId: null);
+
+            if (dto.Cantidad > disponible)
+            {
+                throw new ConflictoException(
+                    $"Stock insuficiente: disponible {disponible}, solicitado {dto.Cantidad}.");
+            }
+
+            var entrega = new Entrega
+            {
+                Fecha = DateTime.Now,
+                BeneficiarioId = dto.BeneficiarioId,
+                ProductoId = dto.ProductoId,
+                Cantidad = dto.Cantidad,
+                Talla = dto.Talla,
+                GrupoEdad = dto.GrupoEdad,
+                Sexo = dto.Sexo
+            };
+
+            _contexto.Entregas.Add(entrega);
+
+            await _contexto.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return new EntregaDto(
+                entrega.Id,
+                entrega.Fecha,
+                entrega.BeneficiarioId,
+                beneficiario.Nombre,
+                entrega.ProductoId,
+                producto.Nombre,
+                producto.Tipo,
+                entrega.Cantidad,
+                entrega.Talla,
+                entrega.GrupoEdad,
+                entrega.Sexo);
+        }
+
         // Comprueba que el beneficiario y el producto existan
         // y valida los campos correspondientes al tipo de producto.
         private async Task<(Beneficiario Beneficiario, Producto Producto)>

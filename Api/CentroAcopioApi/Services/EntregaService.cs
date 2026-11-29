@@ -155,6 +155,56 @@ namespace CentroAcopioApi.Services
                 entrega.Sexo);
         }
 
+
+        /// <summary>
+        /// Actualiza una entrega comprobando el stock disponible.
+        /// </summary>
+        public async Task<bool> ActualizarAsync(
+            int id, GuardarEntregaDto dto)
+        {
+            var entrega = await _contexto.Entregas.FindAsync(id);
+
+            if (entrega is null)
+            {
+                return false;
+            }
+
+            await ValidarDatosAsync(dto);
+
+            await using var transaccion = await _contexto.Database
+                .BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            // Excluye la entrega actual del cálculo de stock.
+            int disponible = await _stock.ObtenerDisponibleAsync(
+                dto.ProductoId,
+                dto.Talla,
+                dto.GrupoEdad,
+                dto.Sexo,
+                excluirEntregaId: id);
+
+            if (dto.Cantidad > disponible)
+            {
+                throw new ConflictoException(
+                    $"Stock insuficiente: disponible {disponible}, solicitado {dto.Cantidad}.");
+            }
+
+            entrega.BeneficiarioId = dto.BeneficiarioId;
+            entrega.ProductoId = dto.ProductoId;
+            entrega.Cantidad = dto.Cantidad;
+            entrega.Talla = dto.Talla;
+            entrega.GrupoEdad = dto.GrupoEdad;
+            entrega.Sexo = dto.Sexo;
+
+            // Se conserva la fecha original de la entrega.
+
+            await _contexto.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return true;
+        }
+
+
         // Comprueba que el beneficiario y el producto existan
         // y valida los campos correspondientes al tipo de producto.
         private async Task<(Beneficiario Beneficiario, Producto Producto)>

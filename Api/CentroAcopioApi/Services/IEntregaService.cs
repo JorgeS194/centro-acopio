@@ -24,5 +24,10 @@ namespace CentroAcopioApi.Services
         /// Registra una entrega comprobando el stock disponible.
         /// </summary>
         Task<EntregaDto> CrearAsync(GuardarEntregaDto dto);
+
+        /// <summary>
+        /// Actualiza una entrega comprobando el stock disponible.
+        /// </summary>
+        Task<bool> ActualizarAsync(int id, GuardarEntregaDto dto);
     }
 }

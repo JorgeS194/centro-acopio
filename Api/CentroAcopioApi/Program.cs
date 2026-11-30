@@ -1,3 +1,4 @@
+
 using CentroAcopioApi.Data;
 using CentroAcopioApi.Exceptions;
 using CentroAcopioApi.Services;
@@ -25,6 +26,8 @@ builder.Services.AddScoped<IProductoService, ProductoService>();
 // --- Servicios de Moisés: Donantes, Beneficiarios, Entregas ---
 builder.Services.AddScoped<IDonanteService, DonanteService>();
 builder.Services.AddScoped<IBeneficiarioService, BeneficiarioService>();
+builder.Services.AddScoped<IEntregaService, EntregaService>();
+
 // --- Servicios de Moisés: Inventario, Reportes ---
 builder.Services.AddScoped<IInventarioService, InventarioService>();
 builder.Services.AddScoped<IReporteService, ReporteService>();

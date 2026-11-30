@@ -27,6 +27,7 @@ builder.Services.AddScoped<IDonanteService, DonanteService>();
 builder.Services.AddScoped<IBeneficiarioService, BeneficiarioService>();
 // --- Servicios de Moisés: Inventario, Reportes ---
 builder.Services.AddScoped<IInventarioService, InventarioService>();
+builder.Services.AddScoped<IReporteService, ReporteService>();
 
 var app = builder.Build();
 

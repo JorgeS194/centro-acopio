@@ -2,4 +2,5 @@
   <Folder Name="/Api/">
     <Project Path="Api/CentroAcopioApi/CentroAcopioApi.csproj" />
   </Folder>
+  <Project Path="WinForms/CentroAcopio.WinForms/CentroAcopio.WinForms.csproj" />
 </Solution>
